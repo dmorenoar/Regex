@@ -43,6 +43,15 @@ public class Program
         ? : (opcional) coincideix con cero o una repetición del carácter o grupo anterior.
         {n}: coincideix amb exactament n repeticions del caràcter o grup anterior.
         {n,m}: coincideix almenys n i com a màxim m repeticions del caràcter o grup anterior.
+         
+        Match() vs IsMatch()
+
+        rg.IsMatch("text")   // retorna true/false
+        rg.Match("text")     // retorna informació (Match)   
+        
+        IsMatch → només valida (true/false)
+        Match → permet accedir a la coincidencia i grups
+
          */
 
         //Validar nom de jugador
@@ -76,7 +85,7 @@ public class Program
         [A-Z] : coincideix amb qualsevol lletra majúscula
         [@$!%*?&] : caràcter especial entre els següents: @, $, !, %, *, ?, &
         [A-Za-z\d@$!%*?&] : coincideix amb qualsevol lletra (majúscula o minúscula), dígitS o caràcter especial
-        {8,0} : indica que la cadena ha de tenir almenys 8 caràcters (sense límit superior)
+        {8,} : indica que la cadena ha de tenir almenys 8 caràcters (sense límit superior)
          */
         string patternPassword = @"^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"; // La cadena ha de tenir almenys 8 caràcters, almenys una lletra majúscula, almenys un dígit i almenys un caràcter especial
 
@@ -84,8 +93,9 @@ public class Program
 
         Console.WriteLine(rg.IsMatch("Hola!23")); //Output: False (no coincideix amb el patró perquè no té 8 caràcters)
         Console.WriteLine(rg.IsMatch("Hola!**23")); //Output: True (coincideix amb el patró perquè té almenys 8 caràcters, almenys una lletra majúscula, almenys un dígit i almenys un caràcter especial)
-¡
+
         //Filtrar paraules prohibides
+        // \b → límit de paraula (evita coincidències dins d'altres paraules)
         string patternForbiddenWords = @"\b(noob|hack|cheat|hacks)\b";
         rg = new Regex(patternForbiddenWords, RegexOptions.IgnoreCase); //Ignorar mayúsculas y minúsculas
 
@@ -110,6 +120,16 @@ public class Program
 
         string text = "Player1 - Score: 2500 | Player2 - Score: 1800";
 
+        /*
+         Groups[0] vs Groups[1]
+            Groups[0] → tot el match
+            Groups[1] → primer grup capturat (el que està entre parèntesis)
+         
+        Match() → només la primera coincidència
+        Matches() → totes les coincidències
+         
+         */
+
         Match match = rg.Match(text);
 
         if (match.Success) { Console.WriteLine(match.Groups[0].Value); }
@@ -121,6 +141,16 @@ public class Program
         {
             Console.WriteLine($"Score + valor -> {m.Groups[0].Value}"); //Agafa només el número (grup de captura)
             Console.WriteLine($"Només valor -> {m.Groups[1].Value}"); //Agafa només el número (grup de captura)
+        }
+
+        string log = "HP: 100 | Mana: 50 | Gold: 999";
+        string patternStats = @"(\w+):\s(\d+)";
+
+        rg = new Regex(patternStats);
+
+        foreach (Match m in rg.Matches(log))
+        {
+            Console.WriteLine($"{m.Groups[1].Value} -> {m.Groups[2].Value}");
         }
 
 
